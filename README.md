@@ -1,10 +1,22 @@
 # Shopping Bill Calculator
 
-CS343L COAL Lab project (BSSE F24) — Momina Waheed Kiani (003085), Amber Shazad (003837).
+CS343L Computer Organization and Assembly Language Lab (BSSE F24)
+Momina Waheed Kiani (003085) · Amber Shazad (003837)
 
-C++ (`main.cpp`) validates input and prints the receipt. NASM x86-64 (`bill.asm`) calculates line totals, subtotal, 10% discount (at Rs. 1,000 or more, fraction dropped) and payable amount.
+A console program that reads a shopping cart and prints an itemized bill.
 
-## Build and run (MSYS2 UCRT64)
+- **C++ (`main.cpp`)** validates input (1–10 items, price Rs. 1–10,000, quantity 1–100) and prints the receipt.
+- **NASM x86-64 (`bill.asm`)** calculates each line total, the subtotal, the discount (10% at Rs. 1,000 or more, fraction dropped) and the final payable amount.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `main.cpp` | Input, validation, call to `calculate_bill`, receipt output |
+| `bill.asm` | Billing calculation in assembly |
+| `GUIDE.md` | How it works, GDB steps, test cases, viva notes |
+
+## Quick start (MSYS2 UCRT64)
 
 ```
 nasm -f win64 -g -F cv8 bill.asm -o bill.obj
@@ -12,23 +24,17 @@ g++ -std=c++17 -Wall -Wextra -g main.cpp bill.obj -o shopping_bill.exe
 ./shopping_bill.exe
 ```
 
-## Test cases
+## Example
 
-| Case | Items | Subtotal | Discount | Payable |
-|---|---|---|---|---|
-| Below threshold | 999 x 1 | 999 | 0 | 999 |
-| At threshold | 500 x 2 | 1,000 | 100 | 900 |
-| Multiple items | 200x2, 300x1, 150x3 | 1,150 | 115 | 1,035 |
-| Truncation | 1,009 x 1 | 1,009 | 100 | 909 |
-| Minimum | 1 x 1 | 1 | 0 | 1 |
-| Maximum | ten of 10,000 x 100 | 10,000,000 | 1,000,000 | 9,000,000 |
-
-## GDB
+Input `3`, then `200 2`, `300 1`, `150 3` (one value per prompt):
 
 ```
-gdb ./shopping_bill.exe
-set disassembly-flavor intel
-break *calculate_bill
-break *bill_done
-run
+Item 1: 200 x 2 = Rs. 400
+Item 2: 300 x 1 = Rs. 300
+Item 3: 150 x 3 = Rs. 450
+Subtotal: Rs. 1150
+Discount: Rs. 115
+Final payable: Rs. 1035
 ```
+
+See [GUIDE.md](GUIDE.md) for details.
