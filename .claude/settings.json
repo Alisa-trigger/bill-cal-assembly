@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && git add -A && (git diff --cached --quiet || git commit -q -m 'Auto-commit: update project') && (git remote | grep -q . && git push -q -u origin HEAD || true)"
+          }
+        ]
+      }
+    ]
+  }
+}
