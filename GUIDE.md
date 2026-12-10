@@ -31,7 +31,7 @@ Momina Waheed Kiani (003085), Amber Shazad (003837)
 | discount | 44 | 4 |
 | payable | 48 | 4 |
 
-`static_assert` checks in `main.cpp` stop compilation if these offsets change.
+The field order of `Bill` in `main.cpp` must match the offsets in `bill.asm`.
 
 ## 2. Build and run (MSYS2 UCRT64)
 

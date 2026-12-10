@@ -1,69 +1,54 @@
-#include <cstddef>
-#include <cstdint>
-#include <cstdlib>
 #include <iostream>
-#include <sstream>
-#include <string>
+using namespace std;
 
-constexpr int MAX_ITEMS = 10;
-
+// Same layout as in bill.asm: each int is 4 bytes, so don't reorder these
 struct Bill {
-    std::int32_t itemTotals[MAX_ITEMS];
-    std::int32_t subtotal;
-    std::int32_t discount;
-    std::int32_t payable;
+    int itemTotals[10];
+    int subtotal;
+    int discount;
+    int payable;
 };
 
-static_assert(offsetof(Bill, subtotal) == 40, "subtotal offset");
-static_assert(offsetof(Bill, discount) == 44, "discount offset");
-static_assert(offsetof(Bill, payable) == 48, "payable offset");
+// Written in assembly (bill.asm)
+extern "C" void calculate_bill(int prices[], int quantities[], int count, Bill* bill);
 
-extern "C" void calculate_bill(const std::int32_t* prices,
-                              const std::int32_t* quantities,
-                              std::int32_t count, Bill* bill);
-
-int readWhole(const std::string& label, int low, int high) {
+// Keeps asking until the user types a whole number from low to high
+int readWhole(const char* label, int low, int high) {
+    int value;
     while (true) {
-        std::cout << label << " (" << low << "-" << high << "): ";
-        std::string line;
-        if (!std::getline(std::cin, line)) {
-            std::cerr << "\nInput ended. Bill cancelled.\n";
-            std::exit(EXIT_FAILURE);
-        }
+        cout << label << " (" << low << "-" << high << "): ";
+        cin >> value;
+        if (cin.eof()) exit(1);  // no more input
 
-        std::istringstream input(line);
-        int value;
-        char extra;
-        if ((input >> value) && !(input >> extra) &&
-            value >= low && value <= high) {
-            return value;
-        }
-        std::cout << "Enter one whole number in the given range.\n";
+        bool valid = cin && cin.peek() == '\n' && value >= low && value <= high;
+        cin.clear();             // reset after bad input
+        cin.ignore(1000, '\n');  // throw away the rest of the line
+
+        if (valid) return value;
+        cout << "Enter one whole number in the given range.\n";
     }
 }
 
 int main() {
-    std::int32_t prices[MAX_ITEMS]{};
-    std::int32_t quantities[MAX_ITEMS]{};
-    Bill bill{};
+    int prices[10];
+    int quantities[10];
+    Bill bill;
 
-    const int count = readWhole("Number of items", 1, MAX_ITEMS);
-    for (int i = 0; i < count; ++i) {
-        std::cout << "\nItem " << i + 1 << '\n';
+    int count = readWhole("Number of items", 1, 10);
+    for (int i = 0; i < count; i++) {
+        cout << "\nItem " << i + 1 << '\n';
         prices[i] = readWhole("Unit price in Rs.", 1, 10000);
         quantities[i] = readWhole("Quantity", 1, 100);
     }
 
     calculate_bill(prices, quantities, count, &bill);
 
-    std::cout << "\nShopping Bill\n";
-    for (int i = 0; i < count; ++i) {
-        std::cout << "Item " << i + 1 << ": " << prices[i] << " x "
-                  << quantities[i] << " = Rs. " << bill.itemTotals[i]
-                  << '\n';
+    cout << "\nShopping Bill\n";
+    for (int i = 0; i < count; i++) {
+        cout << "Item " << i + 1 << ": " << prices[i] << " x " << quantities[i]
+             << " = Rs. " << bill.itemTotals[i] << '\n';
     }
-    std::cout << "Subtotal: Rs. " << bill.subtotal << '\n'
-              << "Discount: Rs. " << bill.discount << '\n'
-              << "Final payable: Rs. " << bill.payable << '\n';
-    return 0;
+    cout << "Subtotal: Rs. " << bill.subtotal << '\n';
+    cout << "Discount: Rs. " << bill.discount << '\n';
+    cout << "Final payable: Rs. " << bill.payable << '\n';
 }
