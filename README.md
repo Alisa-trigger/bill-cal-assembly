@@ -1,7 +1,5 @@
 # Shopping Bill Calculator
 
-CS343L Computer Organization and Assembly Language Lab (BSSE F24)
-Momina Waheed Kiani (003085) · Amber Shazad (003837)
 
 A console program that reads a shopping cart and prints an itemized bill.
 
